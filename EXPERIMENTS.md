@@ -15,19 +15,22 @@ is part of this follow-up.
 
 - Owner: OpenCode `ses_eb033f163ffevGQoqZJbp7OB85`, verified Paseo
   `92faf50a-40a6-45d1-af0b-20718405c76f`.
-- Completed builder: Paseo `672a5232-9411-4007-ac66-dfe014286b8b`, session
+- Builder: Paseo `672a5232-9411-4007-ac66-dfe014286b8b`, session
   `ses_dc8a31413ffed36rCDghPDxod5`, model `lunaroute/glm-5.3-background`.
   Isolated worktree `../dynamical-systems-gradient-transport`, branch
   `experiments/gradient-transport`. It owns new experiment-01 transport code and
-  `results/01-equilibria/gradient-transport/`. Returned commit `26a8d82` has not
-  yet been integrated or independently validated; do not duplicate its runs.
+  `results/01-equilibria/gradient-transport/`. Commit `26a8d82` is integrated as
+  `2b2ec12`, but its scientific interpretation is not accepted. A single corrective
+  code/docs task was already sent to that child. Do not start a duplicate
+  correction or repeat its numerical runs.
 - Reviewer: Paseo `9b08e001-807b-4f33-aa3d-cf4d1daff311`, session
   `ses_dc8a12a6affefI8Dug14BtIJ1F`, same background model. Read-only conceptual
   review returned, with explicit corrections; it did not run numerical checks.
 - Final static reviewer: direct child `373d2cc6-cfc0-48b7-955b-fbed4962bb62`, session
-  `ses_dc84f3051ffeCQxAqT1QjhzIsm`, `openai/gpt-6-astra`, reviewing the completed
-  implementation and attribution claims. No additional numerical work is assigned.
-- Both are direct children of the owner; no replacement manager or helper tree.
+  `ses_dc84f3051ffeCQxAqT1QjhzIsm`, `openai/gpt-6-astra`, reviewed the completed
+  implementation and attribution claims. Its static review is complete. No
+  additional numerical work is assigned.
+- All are direct children of the owner; no replacement manager or helper tree.
   Completion notifications, not polling, drive integration.
 
 The first review confused normal/material derivatives and boundary flux. The
@@ -36,8 +39,15 @@ Five independent Python controls pass, including a fixed-fold one-sided-derivati
 counterexample. They do **not** validate the package gradient or identify the
 cause of the earlier discrepancy. The builder reports prerequisite checks passing
 and an overall INCONCLUSIVE_OR_FAILED result; causal wording is not accepted yet.
-Owner inspection already found numerical-summary overclaims (component-bias
-equality and one-sided-FD precision) that the final review must resolve.
+Review found numerical-summary overclaims, an omitted one-sided acceptance guard,
+post-reference G2 amendment mislabeled as preregistration, and an invalid causal
+classifier: the audit gap is `rs-rd`; `qb` cancels. The perturbed normal-transport
+same-object control is missing. The existing builder is correcting only code/docs
+and assessment semantics, preserving raw results and INCONCLUSIVE_OR_FAILED.
+No new experiment, continuation, sweep or numerical process is assigned in that
+corrective pass. Next action is to inspect its completion notification and commit,
+not to send the same task again. The reported 217 tests are builder evidence at
+the original commit, not a fresh owner rerun of corrected code.
 
 ## Evidence and scientific gates
 
