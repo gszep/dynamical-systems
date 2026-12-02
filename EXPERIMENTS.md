@@ -84,10 +84,12 @@ are distinct; no Lean proof, CUDA/browser benchmark or language ranking exists.
 
 ## Integration and next check
 
-Integration branch: `experiments/overnight-baselines`. Last verified remote state:
-PR #1 open/draft/unmerged, base/default `research/landscape-discovery`, whose tree
-contains research documents, not the experiment code. Feature pushes are not
-default-branch delivery or deployment. No service/deployment result is claimed.
+Integration uses PR #1 from `experiments/overnight-baselines` into the repository's
+default branch, `research/landscape-discovery`. Verify the live forge/default
+revision before making a delivery claim; a feature push alone is not delivery.
+The reviewed round is ready to be recorded as research, including its negative
+results. This does not clear the scientific gradient gate. The repository contains
+scripts and reports, not a configured application deployment target.
 
 The December 3 independent compression removes experiment-03's redundant TOML
 fallback and archives the repeated handoff chronology. Fresh checks: 14 I/O
