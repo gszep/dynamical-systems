@@ -1,0 +1,44 @@
+date = "2026-12-03"
+scope = "Owner verification of reviewed policy and stored-data assessment only"
+tested_code_commit = "fd97d5554354db01b7ddf22637e6907d69eb0771"
+post_check_changes = "Protocol-header comments and reporting only; no executable logic changes"
+builder_measurement_commit = "26a8d82a2b82a44fae5c513e1279f2ea754e1a79"
+builder_correction_commit = "f18c961"
+fresh_numerical_experiments = false
+fresh_continuations = false
+full_numerical_suite_rerun = false
+historical_builder_test_count = 217
+historical_raw_toml_files_preserved_byte_for_byte = 11
+
+[predicate_checks]
+passed = 31
+failed = 0
+raw_exit = 0
+total_seconds = 12.726428430061787
+coverage = "Ranking counterexample; causal-status guard; one-sided generation/stored-record enforcement; nonfinite/missing fields; stored audit-gap identity"
+
+[stored_data_assessment]
+raw_exit = 1
+total_seconds = 11.186194465029985
+status = "INCONCLUSIVE_OR_FAILED"
+diagnostic_consistency_ok = true
+causal_attribution = "incomplete"
+semantic_fields_equal_retained_reviewed_verdict = true
+original_G2_continuum_agreement = [false, false]
+missing_control = "Perturbed normal-transport same-object finite-difference comparison"
+
+[negative_injection]
+change = "One onesided_suspect flag set true in an invocation-owned copy only"
+raw_exit = 1
+total_seconds = 11.257816387107596
+G3_transport_with_onesided_enforcement = false
+diagnostic_consistency_ok = false
+committed_measurement_files_changed = false
+
+[interpretation]
+audit_gap_identity = "audit_gap = rs - rd; qb cancels"
+magnitude_ranking_is_causal_proof = false
+normal_transport_derivative_validated = false
+generic_convergence_rate_established = false
+noise_excluded = false
+note = "Correct nonzero rejection is a verified software policy, not successful scientific attribution. Numerical oracles/sweeps were not rerun in this verification."

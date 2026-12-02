@@ -4,7 +4,8 @@
 Scalar-chart (saddle-node F = p + θ₁u + θ₂u³) machinery for the bounded
 fixed-quadrature vs moving-mesh gradient-transport discrimination experiment.
 
-Predeclared design and gates: results/01-equilibria/gradient-transport/README.md.
+Design, post-reference amendment and reviewed gates:
+results/01-equilibria/gradient-transport/README.md.
 
 Conventions
 -----------

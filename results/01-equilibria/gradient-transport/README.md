@@ -1,11 +1,12 @@
-# Gradient-transport discrimination (predeclared design, registered before runs)
+# Gradient-transport diagnostics: recorded design and reviewed outcome
 
 **Outcome (2026-12-03, post-run; corrected 2026-12-03 after the Astra static
 review — see "Corrections"):** the reviewed assessment
 (`reviewed-verdict.toml`) reports **INCONCLUSIVE_OR_FAILED** with causal
 attribution incomplete. Diagnostic consistency is green (bit-exact pinned
-reproduction; central FD matches AD to ≤1.13e-9 and one-sided gaps stay
-within their predeclared budgets, max 3.22e-6, none flagged; algebraic
+reproduction; at the reported smallest retained transport steps, central FD
+matches AD to ≤1.13e-9 and one-sided gaps stay within their recorded budgets,
+max 3.22e-6, none flagged; algebraic
 identities exact to ~1e-15), but no mechanism is established: audit_gap =
 rs − rd exactly (qb cancels), magnitude ranking is descriptive only, and
 the perturbed normal-transport same-object FD control was never performed.
@@ -13,33 +14,34 @@ The original predeclared verdict (labels from magnitude ranking) is
 preserved in `verdict.toml` as historical evidence. Measured details are in
 `commands.md` ("Measured outcome", corrected).
 
-Owner: OpenCode session `ses_eb033f163ffevGQoqZJbp7OB85` (Paseo parent
+Initial authoring provenance: owner OpenCode session `ses_eb033f163ffevGQoqZJbp7OB85` (Paseo parent
 `92faf50a-40a6-45d1-af0b-20718405c76f`). Builder session:
-`ses_dc8a31413ffed36rCDghPDxod5`, worktree `experiments/gradient-transport`
-(clean at `29c19ab`). This directory is the only results area owned by this
-experiment; `EXPERIMENTS.md` is intentionally not modified (owner constraint:
-own NEW files only; the owner integrates).
+`ses_dc8a31413ffed36rCDghPDxod5`, branch `experiments/gradient-transport`,
+starting from `29c19ab`. The builder's ownership was limited to this experiment's
+new source/results files; the owner integrated and reviewed them. Current status
+is in the repository-root `EXPERIMENTS.md`.
 
 ## Question (bounded, single sample)
 
 Audit v2 (`../gradient-audit-v2/`) measured, at theta=(1,-1), window
 p in [-2,2], that the released `BifurcationInference.∇measure` and the central
-finite difference of the same returned finite branch sum disagree per mesh
+finite difference of the package's returned finite branch sum disagree per mesh
 (component 2: -0.0097 / -0.0021 / +0.0083 at ds = 0.02/0.01/0.005, tolerance
 5.1e-4), and that the FD of the returned sum is ds-unstable even at fixed
 state counts. The audit explicitly did **not** identify a mechanism. This
-experiment discriminates three candidate mechanisms on one predeclared sample:
+experiment compares three possible contributors on one recorded sample:
 
 * **(A) fixed-quadrature differentiation** — differentiating a fixed-node,
   fixed-weight quadrature of the exact equilibrium-curve integrand is
   internally inconsistent (AD != FD on identical nodes/weights), or its
   derivative is biased away from the continuum derivative at these resolutions;
-* **(B) transport semantics of the released formula** — `∇measure` is not the
-  derivative of the smoothly transported branch sum (frozen vs recomputed
-  weights, tangential drift, `∇region` weight term);
+* **(B) transport convention and finite quadrature** — compare the specified
+  material sum with frozen/recomputed weights, the normal-formula reading and
+  tangential-divergence terms. Direct differentiation of a perturbed normal-
+  transport finite object was not performed;
 * **(C) re-discretization** — fresh continuation meshes at perturbed theta do
   not coincide with the smoothly transported baseline mesh, and the difference
-  of their derivatives explains the audit gap.
+  of their derivatives is recorded without identifying its algorithmic cause.
 
 ## Pinned runtime (no setup, no writes to shared state)
 
@@ -61,7 +63,7 @@ experiment discriminates three candidate mechanisms on one predeclared sample:
 * Hardware (recorded 2026-12-03): Intel(R) Core(TM) i7-8700B CPU @ 3.20GHz,
   12 logical CPUs, x86_64-apple-darwin (same host as the pinned audit runtime).
 
-## Sample and budgets (predeclared, bounded)
+## Recorded sample and budgets (bounded)
 
 * theta0 = (1,-1), physical window p in [-2,2] (erf window, beta=10, exactly
   the released `window_function`), seed 20261019, model `F = p + u theta1 + u^3 theta2`.
@@ -148,7 +150,7 @@ agreeing with AD's `abs(0)` convention alone does not establish
 differentiability (owner guard). Equal counts, equal endpoints or matched
 values alone never imply matched derivatives.
 
-## Predeclared gates (all must hold before attribution is interpreted)
+## Diagnostic gates and the recorded post-reference amendment
 
 * **G0 exact reconstruction**: per ds, max_i |m(z_i,theta0) - BI.measure(z_i)| <= 1e-12
   and |sum_i m(z_i) ds_i - BI.measure(branches)| <= 1e-10 * |value| (stored
@@ -205,7 +207,7 @@ values alone never imply matched derivatives.
   pinned audit reference rows (n=8192, h=1e-4, both truncation variants)
   within 1e-9.
 
-## Predeclared attribution and outcome labels
+## Historical descriptive magnitude labels (not causal attribution)
 
 > **HISTORICAL (2026-12-03 review):** the audit gap satisfies
 > audit_gap = rs − rd exactly — qb cancels and is not part of it — so the

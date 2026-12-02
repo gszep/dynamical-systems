@@ -1,6 +1,6 @@
 # Experiment results — inverse bifurcation revival: equilibria, cycles, patterns
 
-*Synthesis of executed local evidence, 2026-10-19 → 2026-10-21. No new numerical runs, searches or fetches were performed for this report; every number is quoted from committed artifacts. Links are relative to this repository; the program context is in the [research synthesis](Reviving%20dynamical%20landscape%20research.md) and the integrator checkpoint [EXPERIMENTS.md](../EXPERIMENTS.md).*
+*October 19–21 baseline results, with a December 3 diagnostic follow-up. Numbers below come from committed experiment artifacts and validation receipts; older numerical runs are not presented as fresh checks. Links are relative to this repository; context is in the [research synthesis](Reviving%20dynamical%20landscape%20research.md) and [EXPERIMENTS.md](../EXPERIMENTS.md).*
 
 Three separate experiments toward extending the 2021 equilibrium inverse-bifurcation method to limit cycles and nonlinear PDE patterns have run on the pinned local runtime (Julia 1.10.11, SHA-verified, macOS x86_64; one thread per process, at most three concurrent processes; no CI exists, so all evidence is local). They are independent baselines, not an end-to-end extension of the original inference package. The outcomes are deliberately asymmetric: **cycles and the limited PDE baseline pass independent reruns**, while the **equilibrium released-gradient gate is retained as FAILED/INCONCLUSIVE** — a scientific result, not an infrastructure blocker.
 
@@ -34,7 +34,40 @@ No general cycle or PDE inference, no complete branch atlas, no 2D spots/stripes
 
 ## Next discriminating work
 
-1. **Equilibria:** fixed-quadrature / mesh-transport experiment to isolate the cause of the returned sum's ds-instability (re-discretization is a candidate, not established).
+1. **Equilibria:** add a genuinely same-object perturbed normal-transport control. The December 3 fixed-reference/material-transport comparison below narrows the question but does not establish a cause.
 2. **Cycles:** cross-check the pipeline against an independent continuation library, beyond self-consistency.
 3. **PDE:** targeted localized-branch search plus dealiasing; confirm the N256 stall cause.
 4. **Future stack:** portable viewer and Lean certificate scope remain separate proposals, untouched by these results.
+
+## December 3: different finite objects, attribution still incomplete
+
+The [transport follow-up](../results/01-equilibria/gradient-transport/README.md)
+reconstructs the pinned package sum and compares fixed-reference quadrature,
+materially transported nodes with specified weights, and freshly recomputed
+continuation samples. The builder's original implementation reported 217 tests;
+that is not a fresh owner rerun of the later acceptance corrections.
+
+Baseline values can match while their derivatives differ. At ds=0.02, the first
+component is approximately 0.0138201 for the released gradient, 0.0177210 for the
+specified material-transport AD derivative, and 0.0272398 for fresh-continuation
+central FD at h=1e-4. These are different mathematical objects; their disagreement
+does not by itself identify a formula bug or a sampling mechanism.
+
+Review rejected the initial causal interpretation. In the recorded contrasts,
+`audit_gap = rs - rd` exactly; the separately reported continuum contrast `qb`
+cancels. Ranking all three magnitudes cannot identify the cause of that audit gap.
+An algebraic material/normal identity is also not a substitute for differentiating
+a genuinely perturbed normal-transport quadrature. That control remains missing.
+Claims of uniform component-bias equality, universal 1e-9 one-sided agreement,
+a proven fold/re-anchoring cause and a generic convergence rate were withdrawn.
+The G2 change is now correctly labeled a **post-reference, data-informed amendment**,
+with its original failed continuum-agreement outcome retained.
+
+Fresh owner verification covers **31 policy/data assertions**, a stored-data
+assessment that correctly exits **1**, and an injected one-sided-suspect record
+that rejects diagnostic acceptance. It launches no new continuation, FD,
+quadrature or oracle experiment. All eleven original raw TOML files remain
+byte-identical. See the [verification receipt](../results/validation/transport-reviewed-20261203.toml)
+and [reviewed assessment](../results/01-equilibria/gradient-transport/reviewed-verdict.toml).
+**The outcome remains INCONCLUSIVE_OR_FAILED; the original gradient gate has not
+been converted into a pass.**

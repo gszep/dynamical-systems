@@ -19,10 +19,9 @@ is part of this follow-up.
   `ses_dc8a31413ffed36rCDghPDxod5`, model `lunaroute/glm-5.3-background`.
   Isolated worktree `../dynamical-systems-gradient-transport`, branch
   `experiments/gradient-transport`. It owns new experiment-01 transport code and
-  `results/01-equilibria/gradient-transport/`. Commit `26a8d82` is integrated as
-  `2b2ec12`, but its scientific interpretation is not accepted. A single corrective
-  code/docs task was already sent to that child. Do not start a duplicate
-  correction or repeat its numerical runs.
+  `results/01-equilibria/gradient-transport/`. Initial `26a8d82` and corrective
+  `f18c961` are integrated as `2b2ec12` / `83cf11a`. The child has finished;
+  do not restart its measurements or correction pass.
 - Reviewer: Paseo `9b08e001-807b-4f33-aa3d-cf4d1daff311`, session
   `ses_dc8a12a6affefI8Dug14BtIJ1F`, same background model. Read-only conceptual
   review returned, with explicit corrections; it did not run numerical checks.
@@ -37,17 +36,19 @@ The first review confused normal/material derivatives and boundary flux. The
 corrected identities are in [TRANSPORT_DESIGN.md](experiments/01-equilibria/TRANSPORT_DESIGN.md).
 Five independent Python controls pass, including a fixed-fold one-sided-derivative
 counterexample. They do **not** validate the package gradient or identify the
-cause of the earlier discrepancy. The builder reports prerequisite checks passing
-and an overall INCONCLUSIVE_OR_FAILED result; causal wording is not accepted yet.
+cause of the earlier discrepancy. The reviewed result is INCONCLUSIVE_OR_FAILED;
+the initial causal wording has been withdrawn.
 Review found numerical-summary overclaims, an omitted one-sided acceptance guard,
 post-reference G2 amendment mislabeled as preregistration, and an invalid causal
 classifier: the audit gap is `rs-rd`; `qb` cancels. The perturbed normal-transport
-same-object control is missing. The existing builder is correcting only code/docs
-and assessment semantics, preserving raw results and INCONCLUSIVE_OR_FAILED.
-No new experiment, continuation, sweep or numerical process is assigned in that
-corrective pass. Next action is to inspect its completion notification and commit,
-not to send the same task again. The reported 217 tests are builder evidence at
-the original commit, not a fresh owner rerun of corrected code.
+same-object control is missing. Corrections enforce the one-sided guard and keep
+magnitude labels descriptive only; they cannot yield a causal success verdict.
+Fresh owner checks: 31 policy/data assertions pass, stored-data assessment exits 1,
+and an injected suspect record rejects diagnostic acceptance. Eleven original raw
+TOML artifacts remain byte-identical. No continuation, FD, quadrature or oracle
+experiment was rerun in this corrective verification. The 217 tests are the
+builder's original numerical evidence, not a fresh owner rerun. See the
+[new receipt](results/validation/transport-reviewed-20261203.toml).
 
 ## Evidence and scientific gates
 
@@ -95,11 +96,12 @@ no solver module or numerical experiment was loaded. The live worker's files,
 source pins and scientific assumptions remain unchanged. These checks do not
 refresh the historical numerical validation or resolve the gradient gate.
 
-Next: inspect the returned transport commit, require exact baseline reconstruction,
-compare derivatives of explicitly identical finite objects, test one-sided fold
-behavior and boundary bookkeeping, and independently rerun the bounded checks.
-Equal point counts, a central-FD plateau, or a material/normal mismatch alone
-does not identify a cause. Preserve failure/inconclusive outcomes when warranted.
+This bounded follow-up is complete as measurements and reviewed diagnostics, not
+as causal attribution. All helpers have returned; no new experiment is assigned.
+A future discriminating check would implement perturbed normal-transport nodes
+and weights as one specified finite object. Equal point counts, a central-FD
+plateau or a material/normal mismatch alone does not identify a cause. Preserve
+the current failed/inconclusive evidence; do not add a new experiment implicitly.
 
 The previous overnight heartbeat was removed; no new schedule exists. `artemis`
 has not been accessed. Earlier objectives, ownership and recovery history remain

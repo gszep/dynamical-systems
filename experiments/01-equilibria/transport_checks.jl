@@ -1,9 +1,10 @@
 # transport_checks.jl — bounded fixed-quadrature vs moving-mesh gradient-
 # transport discrimination (audit v2 follow-up).
 #
-# PREDECLARED design and gates: results/01-equilibria/gradient-transport/README.md
-# (registered before any run of this script). Nothing here widens a gate after
-# seeing data; negative/inconclusive outcomes are recorded, never retried green.
+# Design, post-reference G2 amendment, and reviewed acceptance semantics:
+# results/01-equilibria/gradient-transport/README.md. The initial G2 criterion
+# failed and was changed after seeing reference data; that outcome is retained.
+# Reviewed assessment does not turn magnitude rankings into causal attribution.
 #
 # Run each mode as a separate bounded foreground process (one at a time) on
 # the pinned read-only runtime; see the README "Pinned runtime" section:
