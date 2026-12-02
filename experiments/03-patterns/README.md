@@ -294,10 +294,16 @@ compilation.
 | `mesh_convergence` | N=32/64/128 Newtons converge; strict error decrease (values and coefficients); spectral abscissa converges; fold location converges (|r_f(128)−r_f(64)| < 5e-3) |
 | `trivial_solution_contamination` | zero seed converges in 0 iterations and is classified trivial; tiny-noise seed collapses and is rejected |
 | `acceptance_gates_negative_injection` | the explicit smoke acceptance gates: good inputs pass; missing discoveries, missing/unusable branch, undetected fold, too-few branch points, failed or missing mesh solves each fail their gate and are recorded in the failure log |
-| `io_roundtrip` | TOML write/parse roundtrip incl. nested tables, bools, arrays; fallback TOML writer exercised directly; CSV formatting incl. NA for NaN |
+| `io_roundtrip` | Declared Julia/TOML stdlib writer; nested/quoted keys, escapes, arrays, file and stream roundtrips; CSV/sentinel formatting and failure-log preservation |
 | `rng_and_seeds_determinism` | TinyRNG determinism/difference/range; seed table deterministic, 26 seeds with the recorded family counts |
 
 ## Known limitations (measured where noted)
+
+For I/O-only edits, run `julia --startup-file=no --project=experiments/03-patterns experiments/03-patterns/scripts/io_tests.jl`.
+This loads only the serialization code, not numerical solvers. It shares its
+cases with the full suite. Julia >=1.10 already provides `TOML.print`; there is
+no alternate serializer. The October full-suite counts below are historical,
+not fresh validation of a later edit.
 
 1. **Executed and validated (2026-10-20/21)**: tests 224/224 passed, smoke
    exit 0 with acceptance gates PASS, artifacts committed under

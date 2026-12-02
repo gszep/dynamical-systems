@@ -590,40 +590,7 @@ const BRANCH_UP = continue_branch(D64, CFG, NEWTON_LARGE.c, R_FIX, 1; tag="test_
         @test !acc7.mesh_solves_converged
     end
 
-    @testset "io_roundtrip" begin
-        data = Dict{String,Any}(
-            "meta" => Dict{String,Any}("version" => "1.10.11", "count" => 3,
-                                       "ok" => true, "values" => [1.5, -2.25e-9],
-                                       "label" => "exp03"),
-            "nested" => Dict{String,Any}("inner" => Dict{String,Any}("x" => 0.25)),
-        )
-        io = IOBuffer()
-        dump_toml(io, data)
-        parsed = TOML.parse(String(take!(io)))
-        @test parsed["meta"]["count"] == 3
-        @test parsed["meta"]["ok"] == true
-        @test parsed["meta"]["version"] == "1.10.11"
-        @test parsed["meta"]["label"] == "exp03"
-        @test isapprox(parsed["meta"]["values"][1], 1.5)
-        @test isapprox(parsed["meta"]["values"][2], -2.25e-9)
-        @test isapprox(parsed["nested"]["inner"]["x"], 0.25)
-        # fallback writer exercised directly (not untested dead code)
-        io2 = IOBuffer()
-        SwiftHohenbergPatterns._toml_fallback_print(io2, data)
-        parsed2 = TOML.parse(String(take!(io2)))
-        @test parsed2["meta"]["count"] == 3
-        @test parsed2["meta"]["ok"] == true
-        @test isapprox(parsed2["nested"]["inner"]["x"], 0.25)
-        # CSV round trip
-        hdr = ["a", "b", "c"]
-        rows = [Any[1, 2.5, "x"], Any[3, NaN, true]]
-        io3 = IOBuffer()
-        write_csv(io3, hdr, rows)
-        lines = split(String(take!(io3)), '\n')
-        @test lines[1] == "a,b,c"
-        @test lines[2] == "1,2.5,x"
-        @test lines[3] == "3,NA,true"
-    end
+    include(joinpath(@__DIR__, "io_testcases.jl"))
 
     @testset "rng_and_seeds_determinism" begin
         r1 = TinyRNG(UInt64(42))
