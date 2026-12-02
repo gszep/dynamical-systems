@@ -20,6 +20,7 @@ using Test
 using LinearAlgebra
 using StaticArrays
 using SpecialFunctions: erf
+using TOML
 import BifurcationInference as BI
 
 include(joinpath(@__DIR__, "src", "EquilibriaProbes.jl"))
@@ -255,6 +256,54 @@ end
     dirty = abs(sum(m_point(u, THETA, LO, HI) * w for (u, w) in zip(us_t, w_t)) - value)
     @test clean ≤ 1e-10 * abs(value)
     @test dirty > 1e-10 * abs(value)
+end
+
+@testset "reviewed attribution and gate-enforcement predicates (2026-12-03 regression)" begin
+    # (i) Ranking counterexample: a large fixed-mesh bias qb with
+    # released == fresh (rs = rd = 0) leaves NO audit gap to attribute
+    # (audit_gap = rs - rd exactly), yet the historical magnitude-ranking
+    # scheme still labels qb "dominant" — ranking cannot attribute the gap.
+    ce = ranking_counterexample()
+    @test ce["ranking_label"] == "QUADRATURE_BIAS_DOMINANT"
+    @test ce["audit_gap"] == 0.0
+    @test ce["rs"] == 0.0 && ce["rd"] == 0.0
+    @test label_for(ce["qb"], 0.0, 0.0, ce["tolerance"]) ==
+          "QUADRATURE_BIAS_DOMINANT"
+    # (ii) The reviewed status can never emit a scientific DISCRIMINATED
+    # verdict from magnitude ranking, whatever the labels or prereqs.
+    @test reviewed_status(true) == "INCONCLUSIVE_OR_FAILED"
+    @test reviewed_status(false) == "INCONCLUSIVE_OR_FAILED"
+    # (iii) One-sided enforcement in generation gates: a suspect flag kills
+    # the gate even when plateau and central FD-vs-AD agreement hold.
+    @test gate_ok_effective(true, true, false)
+    @test !gate_ok_effective(true, true, true)
+    @test !gate_ok_effective(false, true, false)
+    @test !gate_ok_effective(true, false, false)
+    # (iv) One-sided enforcement from stored records: a clean record passes;
+    # a true flag, a missing flag, a missing gap, a non-Bool flag and a
+    # non-finite (TOML-stringified NaN / Inf) gap all count as suspect.
+    @test !onesided_suspect_effective(Dict("onesided_suspect" => false,
+                                          "onesided_gap" => 3.22e-6))
+    @test onesided_suspect_effective(Dict("onesided_suspect" => true,
+                                         "onesided_gap" => 0.0))
+    @test onesided_suspect_effective(Dict("onesided_gap" => 0.0))
+    @test onesided_suspect_effective(Dict("onesided_suspect" => false))
+    @test onesided_suspect_effective(Dict("onesided_suspect" => false,
+                                         "onesided_gap" => "NaN"))
+    @test onesided_suspect_effective(Dict("onesided_suspect" => false,
+                                         "onesided_gap" => Inf))
+    @test onesided_suspect_effective(Dict("onesided_suspect" => "yes",
+                                         "onesided_gap" => 0.0))
+    # (v) audit-gap identity on the HISTORICAL attribution table:
+    # audit_gap = rs - rd to roundoff for every stored row (qb cancels).
+    vt = TOML.parsefile(joinpath(@__DIR__, "..", "..", "results",
+        "01-equilibria", "gradient-transport", "verdict.toml"))
+    @test length(vt["attribution"]) == 6
+    for row in vt["attribution"]
+        @test isapprox(row["rs_released_semantics"] - row["rd_rediscretization"],
+                       row["released_gradient"] - row["fd_fresh_pinned"];
+                       atol = 1e-15, rtol = 0)
+    end
 end
 
 println("transport tests complete")

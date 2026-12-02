@@ -41,7 +41,8 @@ export p_curve, D_curve, nu_curve, B_slope, phi_sinh, window_full, m_point,
     fd_central, fd_forward, fd_backward, fd_table, roundoff_proxy,
     continuum_edges, continuum_M, leibniz_boundary, kink_straddle_flags,
     node_decomp, released_normal, boundary_flux, drift_sum, min_lambda_records,
-    fd_budget, plateau_ok, theta_shift
+    fd_budget, plateau_ok, theta_shift, label_for, gate_ok_effective,
+    onesided_suspect_effective, reviewed_status, ranking_counterexample
 
 # ------------------------------------------------------------- scalar chart --
 p_curve(u, θ) = -θ[1]*u - θ[2]*u^3
@@ -392,6 +393,111 @@ function min_lambda_records(us, θ, hs)
         "min_absD" => abs(D_curve(us[i0], θ)), "argmin_index" => i0,
         "node_u" => us[i0]))
     return rec
+end
+
+# --------------------------------------------- reviewed attribution semantics --
+# Added in the 2026-12-03 corrective pass after the Astra static review.
+# The review established: audit_gap = released - FD_fresh = rs - rd EXACTLY
+# (qb cancels), so ranking the magnitudes |qb|, |rs|, |rd| against each other
+# cannot causally attribute the audit gap. The historical labels below are
+# retained as a DESCRIPTIVE magnitude ranking only.
+
+"""
+    label_for(qb, rs, rd, tol)
+
+HISTORICAL descriptive magnitude-ranking label (predeclared scheme,
+retained for comparability with the original verdict.toml). NOT a causal
+attribution: the audit gap satisfies audit_gap = rs − rd exactly and qb
+does not enter it, so a "dominant" label explains nothing by itself (see
+`ranking_counterexample`). No tolerance in this scheme was ever widened by
+observed data.
+"""
+function label_for(qb, rs, rd, tol)
+    aqb, ars, ard = abs(qb), abs(rs), abs(rd)
+    if aqb <= 5tol && ars <= 5tol && ard <= 5tol
+        return "NO_GAP"
+    end
+    pairs = sort(collect([("qb", aqb), ("rs", ars), ("rd", ard)]); by = x -> x[2], rev = true)
+    (n1, v1), (n2, v2) = pairs[1], pairs[2]
+    if v1 >= 5tol && v1 >= 5 * v2
+        return n1 == "qb" ? "QUADRATURE_BIAS_DOMINANT" :
+               n1 == "rs" ? "RELEASED_SEMANTICS_DOMINANT" : "REDISCRETIZATION_DOMINANT"
+    end
+    if v1 >= 5tol && v2 >= 5tol
+        return "COMPOUND"
+    end
+    return "AMBIGUOUS"   # largest above threshold but no factor-5 dominance
+end
+
+"""
+    gate_ok_effective(plateau, ad_ok, onesided_suspect)
+
+Reviewed generation gate: the one-sided suspect flag is ENFORCED (it was
+recorded but ignored by the original gate_ok). Thresholds are unchanged;
+a suspect record fails the gate even when the plateau and the central
+FD-vs-AD agreement hold.
+"""
+gate_ok_effective(plateau, ad_ok, onesided_suspect::Bool) =
+    plateau && ad_ok && !onesided_suspect
+
+"""
+    onesided_suspect_effective(rec)
+
+One-sided enforcement from a STORED gate record (assessment of historical
+artifacts): the record is treated as suspect when the stored flag is true,
+when the flag or the gap field is missing, when the flag is not a Bool, or
+when the gap is non-finite (TOML round-trips NaN as the string "NaN").
+Clean records (false flag, finite gap) pass.
+"""
+function onesided_suspect_effective(rec::AbstractDict)
+    haskey(rec, "onesided_suspect") || return true
+    flag = rec["onesided_suspect"]
+    (flag isa Bool && !flag) || return true
+    haskey(rec, "onesided_gap") || return true
+    gap = rec["onesided_gap"]
+    return !(gap isa Real && isfinite(gap))
+end
+
+# Controlled causal tests that could license a scientific mechanism verdict.
+# NONE is implemented: in particular the perturbed NORMAL-transport
+# same-object FD control (comparing the released per-point gradient terms
+# against a same-object FD under a normal-transport specification) was NOT
+# performed in this experiment and is explicitly retained as missing.
+const CONTROLLED_CAUSAL_TESTS = String[]
+
+"""
+    reviewed_status(diagnostic_consistency_ok)
+
+Reviewed assessment status. A scientific DISCRIMINATED verdict requires a
+controlled causal test; magnitude ranking can never produce one (see
+`ranking_counterexample`). While `CONTROLLED_CAUSAL_TESTS` is empty the
+attribution outcome is INCONCLUSIVE_OR_FAILED regardless of how consistent
+the diagnostic machinery is — diagnostic consistency (machinery validation)
+and an established mechanism are different claims.
+"""
+function reviewed_status(diagnostic_consistency_ok::Bool)
+    isempty(CONTROLLED_CAUSAL_TESTS) && return "INCONCLUSIVE_OR_FAILED"
+    return diagnostic_consistency_ok ? "DISCRIMINATED" : "INCONCLUSIVE_OR_FAILED"
+end
+
+"""
+    ranking_counterexample()
+
+Regression counterexample (required by the 2026-12-03 review): a large
+fixed-mesh quadrature bias qb (the historical ds=0.02, k=1 value) together
+with released == fresh (rs = rd = 0) leaves NO audit gap to attribute,
+because audit_gap = rs − rd exactly — yet the historical magnitude-ranking
+scheme still labels qb "dominant". Demonstrates that ranking labels cannot
+causally attribute the audit gap.
+"""
+function ranking_counterexample()
+    qb = 0.002810897886299582   # historical ds=0.02, k=1 fixed-mesh bias
+    tol = 1.4920109996657539e-5
+    return Dict{String,Any}("qb" => qb, "rs" => 0.0, "rd" => 0.0,
+        "tolerance" => tol,
+        "ranking_label" => label_for(qb, 0.0, 0.0, tol),
+        "audit_gap" => 0.0,   # = rs - rd exactly: no gap to attribute
+        "note" => "large qb with released == fresh: ranking says qb dominant while the audit gap is exactly zero")
 end
 
 end # module

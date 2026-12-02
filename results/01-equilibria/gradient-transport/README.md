@@ -1,14 +1,17 @@
 # Gradient-transport discrimination (predeclared design, registered before runs)
 
-**Outcome (2026-12-03, post-run):** predeclared overall verdict
-**INCONCLUSIVE_OR_FAILED** — all 8 prerequisite gates green at machine
-precision (bit-exact pinned reproduction, AD==FD==one-sided on every
-well-specified object, identities exact), but no single candidate mechanism
-dominates at every mesh resolution, so no single cause is claimed. The full
-decomposition table, the machine-verified sub-findings (rs ≡ −QE−boundary
-flux; qb carries the fold-jump fingerprint; rd is the exact θ-slope of the
-smooth ±1e-6 fresh-vs-transported value gap), and the next discriminating
-check are in `commands.md` ("Measured outcome") and `verdict.toml`.
+**Outcome (2026-12-03, post-run; corrected 2026-12-03 after the Astra static
+review — see "Corrections"):** the reviewed assessment
+(`reviewed-verdict.toml`) reports **INCONCLUSIVE_OR_FAILED** with causal
+attribution incomplete. Diagnostic consistency is green (bit-exact pinned
+reproduction; central FD matches AD to ≤1.13e-9 and one-sided gaps stay
+within their predeclared budgets, max 3.22e-6, none flagged; algebraic
+identities exact to ~1e-15), but no mechanism is established: audit_gap =
+rs − rd exactly (qb cancels), magnitude ranking is descriptive only, and
+the perturbed normal-transport same-object FD control was never performed.
+The original predeclared verdict (labels from magnitude ranking) is
+preserved in `verdict.toml` as historical evidence. Measured details are in
+`commands.md` ("Measured outcome", corrected).
 
 Owner: OpenCode session `ses_eb033f163ffevGQoqZJbp7OB85` (Paseo parent
 `92faf50a-40a6-45d1-af0b-20718405c76f`). Builder session:
@@ -165,21 +168,24 @@ values alone never imply matched derivatives.
   scenario-A evidence itself (see the amendment note below), not a gate
   failure. Self-consistency failure alone: INCONCLUSIVE overall.
 
-  **Pre-run amendment (2026-12-03, after reconstruct/reference, before
-  transport/fresh/assess)**: the first reference run showed the A-object is
-  self-consistent (AD==FD, gap ~1.5e-9) but its AD sits ~5.19e-4 from the
-  continuum in BOTH components, with near-equal component gaps
-  (|gap_k1 − gap_k2| ~ 2e-9) and erratic sign across refinements
-  (+1.12e-2, +6.08e-4, −5.19e-4 at n = 512/2048/8192). This is the
-  quadrature signature of a JUMP discontinuity of the a.e. theta-derivative
-  integrand at the moving folds (jump height 2·∂D/∂θ_k/|B|, identical for
-  k=1,2 because ∂D/∂θ₁ = 1 = 3u*²): every fixed-node quadrature of the
-  derivative carries an O(h_node) panel-phase bias. The G2 *prerequisite*
-  is therefore scoped to self-consistency only (a mis-scoped prereq would
-  have misreported a genuine scenario-A measurement as an infrastructure
-  failure); the bias itself is recorded per refinement
-  (`scenario_A_object_bias_by_n` in verdict.toml) and adjudicated by the
-  attribution table via qb. No tolerance was widened; no gate was weakened.
+  **Post-reference amendment (2026-12-03, data-informed — made after the
+  first reference run had produced data, before transport/fresh/assess;
+  relabeled 2026-12-03 after review)**: the first reference run showed the
+  A-object is self-consistent (AD==FD, gap ~1.5e-9) but its AD sits ~5.19e-4
+  from the continuum in BOTH components, with A-bias component gaps of
+  1.30e-7 (n=512), 4.76e-9 (n=2048) and 2.34e-9 (n=8192), and erratic sign
+  across refinements (+1.12e-2, +6.08e-4, −5.19e-4 at n = 512/2048/8192).
+  This is CONSISTENT WITH a candidate mechanism — a jump discontinuity of
+  the a.e. theta-derivative integrand at the moving folds (jump height
+  2·∂D/∂θ_k/|B|, k-independent because ∂D/∂θ₁ = 1 = 3u*²) making every
+  fixed-node quadrature of the derivative phase-sensitive — but it is not
+  proof of that mechanism, and no generic O(spacing) law is established.
+  The G2 *prerequisite* was rescoped to self-consistency only; the original
+  continuum-agreement criterion and its FAILED outcome are retained
+  (a_not_mechanism = false, ad_vs_continuum_ok = false at n=8192). Because
+  this rescoping happened after reference data existed, it is
+  post-reference and data-informed, not pre-registered. The bias itself is
+  recorded per refinement (`scenario_A_object_bias_by_n`).
 * **G3 transport self-consistency**: per (ds, object in {S_frozen, S_recomp}, k):
   FD plateau over the three smallest h within budget and |FD - AD| within
   budget. One-sided forward/backward differences recorded at every step; if
@@ -200,6 +206,15 @@ values alone never imply matched derivatives.
   within 1e-9.
 
 ## Predeclared attribution and outcome labels
+
+> **HISTORICAL (2026-12-03 review):** the audit gap satisfies
+> audit_gap = rs − rd exactly — qb cancels and is not part of it — so the
+> ranking below can only describe magnitudes; it cannot causally attribute
+> the gap (see `ranking_counterexample` in reviewed-verdict.toml and the
+> regression tests in transport_tests.jl). The reviewed assessment therefore
+> never emits a scientific DISCRIMINATED verdict from these labels. The
+> scheme is retained verbatim below for comparability with the original
+> verdict.toml.
 
 For each (ds, k) with continuum reference c and tol(c):
 
@@ -240,8 +255,66 @@ any observed mismatch.
   lambda/kink records, analytic decomposition, QE and boundary flux.
 * `fresh-ds-{0.005,0.02}.toml` — fresh continuations at h*=1e-4, pinned-value
   reproduction, node-drift and topology records.
-* `verdict.toml` — predeclared gate evaluation, attribution table, outcome.
+* `verdict.toml` — ORIGINAL predeclared-gate evaluation (historical,
+  preserved untouched; its labels are descriptive magnitude rankings, not
+  causal attributions).
+* `reviewed-verdict.toml` — reviewed (2026-12-03) assessment: separate
+  diagnostic-consistency and causal-attribution blocks, audit-gap identity,
+  ranking counterexample, G2 amendment record, explicitly missing controls.
 
 Upstream sources, `gradient-audit-v2/`, root files and all old evidence are
 read-only for this experiment; nothing outside this directory and the three
 new experiment files is modified.
+
+## Corrections (2026-12-03, after the Astra static review)
+
+The review found reporting/acceptance defects in my post-run claims. All raw
+measurements, the original `verdict.toml` and `failure-assess.toml` are
+preserved untouched as historical evidence; the corrections below are applied
+to the reporting documents and the assessment code. No new experiment,
+numerical data, transport scheme, or causal classifier was introduced.
+
+1. **Causal-claim corrections.** rd is a difference of already-measured
+   derivatives (fresh-mesh central FD minus transported-mesh AD); the
+   fresh-vs-transported value-gap slope is the same data rearranged — a
+   descriptive consistency, not proof of a specific node-movement
+   ("re-anchoring") law or of the absence of noise. The fold discontinuity
+   of the a.e. theta-derivative integrand is a CANDIDATE mechanism
+   consistent with the recorded component-near-equality and phase-erratic
+   signs — not a proven sole cause and not a generic O(spacing) law.
+2. **Numeric corrections (actual measured values).**
+   * qb component gaps |qb₁−qb₂|: 7.37e-6 (ds=0.02), 4.81e-5 (ds=0.01),
+     5.06e-8 (ds=0.005). The earlier "<5e-7 at each ds" was wrong; only
+     ds=0.005 is below 5e-7.
+   * A-object bias component gaps: 1.30e-7 (n=512), 4.76e-9 (n=2048),
+     2.34e-9 (n=8192). The earlier "~2e-9 at all n" was wrong.
+   * Transported objects at the smallest tested step (h=1e-6): central FD
+     vs AD ≤1.13e-9; one-sided gaps reach 3.22e-6 (all within the
+     predeclared 3×budget; none flagged). The earlier "all routes ≤1e-9"
+     was wrong on both counts.
+3. **Attribution semantics.** audit_gap = rs − rd exactly; qb cancels.
+   Magnitude ranking of qb/rs/rd cannot causally attribute the audit gap.
+   The original labels/verdict are retained as historical descriptive
+   magnitudes; the reviewed assessment (`reviewed-verdict.toml`, new
+   filename) preserves INCONCLUSIVE_OR_FAILED and a nonzero exit for the
+   incomplete attribution, separates diagnostic consistency from an
+   established mechanism, records a ranking counterexample (large qb with
+   released = fresh ⇒ audit gap exactly zero), and cannot emit a scientific
+   DISCRIMINATED verdict from magnitude ranking.
+4. **One-sided enforcement.** The one-sided suspect flag is now enforced in
+   the generation gate (`gate_ok_effective`) and in the assessment of
+   stored records (`onesided_suspect_effective`: a missing flag/gap or a
+   non-finite value counts as suspect). Thresholds unchanged (3×budget).
+   All historical records carry suspect=false, so no historical gate outcome
+   changes. Focused negative predicate tests were added to
+   transport_tests.jl (not rerun by the builder; historical 217-test result
+   stands until owner verification).
+5. **Missing control retained.** No perturbed NORMAL-transport same-object
+   FD control was performed. G4/G5 establish formula reading and algebra
+   only; the earlier "not a formula bug" and "differentiability
+   established" claims are withdrawn. The control is explicitly recorded as
+   missing in `reviewed-verdict.toml` (`missing_controls`).
+6. **G2 amendment relabeled.** The G2 rescoping was post-reference and
+   data-informed (not pre-registered); the original continuum-agreement
+   criterion and its failed outcome are retained separately; the earlier
+   "no gate weakened / preregistered unchanged" assertions are withdrawn.

@@ -74,6 +74,17 @@ function save(name, d)
     end
 end
 
+"Non-clobbering failure filename: preserves historical failure records."
+function fresh_failure_name(mode)
+    name = "failure-$mode.toml"
+    i = 2
+    while isfile(joinpath(OUT, name))
+        name = "failure-$mode-$i.toml"
+        i += 1
+    end
+    return name
+end
+
 # ------------------------------------------------------- released package ---
 F_sn(z::BI.BorderedArray, θ::AbstractVector) = F_sn(z.u, (θ=θ, p=z.p))
 function F_sn(u::AbstractVector, pars::NamedTuple)
@@ -317,6 +328,7 @@ function transport()
                 adok = length(centrals) >= 3 &&
                     abs(centrals[end] - ad[k]) <= budget
                 fwd, bwd = tail[end]["forward"], tail[end]["backward"]
+                os_suspect = abs(fwd - bwd) > 3 * max(bud_tail, eps())
                 push!(gates, Dict("object" => obj, "k" => k,
                     "tail_h" => [r["h"] for r in tail],
                     "excluded_h" => collect(Set(r["h"] for r in tail if r["h"] in flagged_hs)),
@@ -327,8 +339,8 @@ function transport()
                     "onesided_fwd_smallest_h" => fwd,
                     "onesided_bwd_smallest_h" => bwd,
                     "onesided_gap" => abs(fwd - bwd),
-                    "onesided_suspect" => abs(fwd - bwd) > 3 * max(bud_tail, eps()),
-                    "gate_ok" => plateau && adok))
+                    "onesided_suspect" => os_suspect,
+                    "gate_ok" => gate_ok_effective(plateau, adok, os_suspect)))
             end
         end
         # analytic per-node decomposition + identity (G5) + QE/boundary flux
@@ -424,23 +436,17 @@ function fresh()
 end
 
 # ================================================================= mode: assess
-function label_for(qb, rs, rd, tol)
-    aqb, ars, ard = abs(qb), abs(rs), abs(rd)
-    if aqb <= 5tol && ars <= 5tol && ard <= 5tol
-        return "NO_GAP"
-    end
-    pairs = sort(collect([("qb", aqb), ("rs", ars), ("rd", ard)]); by = x -> x[2], rev = true)
-    (n1, v1), (n2, v2) = pairs[1], pairs[2]
-    if v1 >= 5tol && v1 >= 5 * v2
-        return n1 == "qb" ? "QUADRATURE_BIAS_DOMINANT" :
-               n1 == "rs" ? "RELEASED_SEMANTICS_DOMINANT" : "REDISCRETIZATION_DOMINANT"
-    end
-    if v1 >= 5tol && v2 >= 5tol
-        return "COMPOUND"
-    end
-    return "AMBIGUOUS"   # largest above threshold but no factor-5 dominance
-end
-
+# Reviewed semantics (2026-12-03 corrective pass, Astra static review):
+#   * audit_gap = released - fd_fresh = rs - rd EXACTLY; qb cancels and is
+#     not part of the audit gap, so magnitude ranking of qb/rs/rd is
+#     DESCRIPTIVE ONLY and can never yield a scientific mechanism verdict;
+#   * the reviewed assessment is emitted to a NEW file (reviewed-verdict.toml);
+#     the original verdict.toml is preserved untouched as historical evidence;
+#   * one-sided suspect flags are enforced, including on stored records;
+#   * G2's rescope is labeled post-reference/data-informed and the original
+#     continuum-agreement criterion's failed outcome is retained;
+#   * the missing perturbed normal-transport same-object FD control is
+#     recorded explicitly; G4/G5 establish formula reading and algebra only.
 function assess()
     required = vcat(["reference.toml"],
         ["mesh-ds-$ds.toml" for ds in DSS],
@@ -453,30 +459,46 @@ function assess()
     transA = Dict(ds => TOML.parsefile(joinpath(OUT, "transport-ds-$ds.toml")) for ds in DSS)
     freshA = Dict(ds => TOML.parsefile(joinpath(OUT, "fresh-ds-$ds.toml")) for ds in FRESH_DSS)
     c_full = Vector{Float64}(refA["continuum_fd_full"])
-    # ---- prereqs (never treat missing/failed as green)
+    # ---- diagnostic-consistency prerequisites (machinery validation; never
+    # treat missing/failed as green). One-sided suspects are ENFORCED,
+    # including on STORED records: a missing or non-finite field counts as
+    # suspect. Thresholds unchanged.
     g0ok = all(m["g0"]["g0_pointwise"] && m["g0"]["g0_stored_sum"] && m["g0"]["g0_family"]
                for m in values(meshA))
     g1ok = all(m["pinned_reproduction_value"] && m["pinned_reproduction_gradient"]
                for m in values(meshA))
     g4ok = all(m["g4"]["g4_per_point"] && m["g4"]["g4_stored_sum"] for m in values(meshA))
     g6ok = Bool(refA["g6_ok"])
-    # Pre-run amendment (2026-12-03, recorded in the results README): the G2
-    # PREREQUISITE is the A-object's internal self-consistency only; the
-    # A-object's continuum gap is the scenario-A measurement itself (the a.e.
-    # theta-derivative integrand is discontinuous at the moving folds, so
-    # every fixed-node quadrature of it carries an O(h_node) panel-phase
-    # bias — measured, not gated).
     g2ok = all(Bool(x["selfconsistency_ok"]) for x in refA["g2"])
-    g3ok = all(Bool(g["gate_ok"]) for m in values(transA) for g in m["gates"])
+    # one-sided enforcement on the stored A-object FD rows (reference)
+    a_onesided_suspects = Int[]
+    a8rows = only(t["fd_rows"] for t in refA["a_tables"] if t["n"] == 8192)
+    for k in 1:2
+        rk = filter(r -> r["k"] == k, a8rows)
+        tail = rk[end-2:end]
+        os = abs(tail[end]["forward"] - tail[end]["backward"])
+        bud = fd_budget([r["central"] for r in tail], [r["roundoff_proxy"] for r in tail])
+        os > 3 * max(bud, eps()) && push!(a_onesided_suspects, k)
+    end
+    g2ok = g2ok && isempty(a_onesided_suspects)
+    # one-sided enforcement on the stored transported-object gate records
+    g3ok = all(Bool(g["plateau"]) && Bool(g["ad_vs_fd_ok"]) &&
+               !onesided_suspect_effective(g)
+               for m in values(transA) for g in m["gates"])
     g5ok = all(Bool(d["identity_ok"]) && Bool(d["material_vs_ad_ok"]) &&
                Bool(d["normal_vs_released_ok"]) && Bool(d["rs_identity_ok"])
                for m in values(transA) for d in m["decomposition"])
     fresh_repro = all(Bool(f["fd_reproduces_pinned"]) for f in values(freshA))
     prereq = Dict("G0_reconstruction" => g0ok, "G1_pinned_reproduction" => g1ok,
-        "G2_A_control" => g2ok, "G3_transport_selfconsistency" => g3ok,
+        "G2_A_selfconsistency_with_onesided_enforcement" => g2ok,
+        "G3_transport_with_onesided_enforcement" => g3ok,
         "G4_released_formula_reading" => g4ok, "G5_identity" => g5ok,
         "G6_continuum_cross_read" => g6ok, "fresh_reproduces_pinned" => fresh_repro)
-    # ---- attribution table (predeclared rules)
+    diagnostic_ok = all(values(prereq))
+    # ---- attribution magnitudes (DESCRIPTIVE ONLY): audit_gap = rs - rd
+    # exactly; qb cancels and is NOT part of the audit gap. The historical
+    # magnitude-ranking labels are reported for comparability only and can
+    # never yield a scientific mechanism verdict (see ranking_counterexample).
     table = Dict{String,Any}[]
     for ds in DSS
         m, t = meshA[ds], transA[ds]
@@ -485,7 +507,7 @@ function assess()
         for k in 1:2
             row = pinned_row(ds, k, HSTAR)
             fd_pinned = Float64(row["fd"])
-            fd_used, fd_mine = fd_pinned, "not_rerun"
+            fd_mine = "not_rerun"
             if ds in keys(freshA)
                 fd_mine = Float64(freshA[ds]["fd_central"][k])
             end
@@ -494,61 +516,74 @@ function assess()
             dS = adR[k]
             qb, rs, rd = dS - c, released[k] - dS, fd_pinned - dS
             audit_gap = released[k] - fd_pinned
-            lab = label_for(qb, rs, rd, tol)
             fwd_pin = (Float64(row["plus_value"]) - Float64(pinned_sweep(ds)["baseline_value"])) / HSTAR
             bwd_pin = (Float64(pinned_sweep(ds)["baseline_value"]) - Float64(row["minus_value"])) / HSTAR
             push!(table, Dict("ds" => ds, "k" => k, "continuum" => c, "tolerance" => tol,
                 "dS_recomp_ad" => dS, "released_gradient" => released[k],
                 "fd_fresh_pinned" => fd_pinned, "fd_fresh_rerun" => fd_mine,
-                "qb_quadrature_bias" => qb, "rs_released_semantics" => rs,
-                "rd_rediscretization" => rd, "audit_gap" => audit_gap,
-                "label" => lab,
+                "qb_quadrature_bias_vs_continuum_descriptive" => qb,
+                "rs_released_minus_dS" => rs,
+                "rd_fresh_fd_minus_dS" => rd,
+                "audit_gap" => audit_gap,
+                "audit_gap_identity_residual" => (rs - rd) - audit_gap,
+                "magnitude_rank_label" => label_for(qb, rs, rd, tol),
                 "fresh_onesided_fwd_pinned" => fwd_pin,
                 "fresh_onesided_bwd_pinned" => bwd_pin,
                 "fresh_onesided_gap" => abs(fwd_pin - bwd_pin),
                 "rd_rerun" => ds in keys(freshA) ? fd_mine - dS : "not_rerun"))
         end
     end
-    # scenario-A reference rows: the A-object's own fixed-node derivative bias
-    # per refinement level (jump-discontinuity quadrature at the moving folds)
+    # scenario-A reference rows (descriptive)
     a_bias = Dict{String,Any}[]
     for t in refA["a_tables"]
         push!(a_bias, Dict("n" => t["n"],
             "a_bias_k1" => Float64(t["ad_gradient"][1]) - c_full[1],
             "a_bias_k2" => Float64(t["ad_gradient"][2]) - c_full[2]))
     end
-    # ---- overall verdict per component
-    component_verdicts = Dict{String,Any}[]
-    discriminated = true
-    for k in 1:2
-        labs = [row["label"] for row in table if row["k"] == k]
-        dom = ["QUADRATURE_BIAS_DOMINANT", "RELEASED_SEMANTICS_DOMINANT",
-               "REDISCRETIZATION_DOMINANT"]
-        consistent = length(unique(labs)) == 1 && labs[1] in dom
-        allprereq = all(values(prereq))
-        comp_ok = consistent && allprereq
-        discriminated &= comp_ok
-        push!(component_verdicts, Dict("k" => k, "labels_by_ds" => labs,
-            "consistent" => consistent, "mechanism" => comp_ok ? labs[1] : "none",
-            "discriminated" => comp_ok))
-    end
-    passed = discriminated && all(values(prereq))
-    save("verdict.toml", Dict("status" => passed ? "DISCRIMINATED" : "INCONCLUSIVE_OR_FAILED",
-        "prerequisites" => prereq, "attribution" => table,
-        "components" => component_verdicts,
+    components = [Dict("k" => k,
+        "magnitude_rank_labels_by_ds" =>
+            [row["magnitude_rank_label"] for row in table if row["k"] == k],
+        "mechanism_from_ranking" =>
+            "none (magnitude ranking is descriptive; audit_gap = rs - rd exactly)",
+        "reviewed_status" => "INCONCLUSIVE_OR_FAILED") for k in 1:2]
+    status = reviewed_status(diagnostic_ok)
+    save("reviewed-verdict.toml", Dict(
+        "status" => status,
+        "causal_attribution" => "incomplete",
+        "diagnostic_consistency_ok" => diagnostic_ok,
+        "prerequisites" => prereq,
+        "a_object_onesided_suspects" => a_onesided_suspects,
+        "attribution" => table,
+        "components" => components,
         "scenario_A_object_bias_by_n" => a_bias,
-        "criterion" => "Predeclared in results/01-equilibria/gradient-transport/README.md: mechanism labeled DOMINANT when |gap| > 5*tol and >= 5x each other candidate; COMPOUND when the two largest are within factor 5 and both > 5*tol; NO_GAP when all <= 5*tol; AMBIGUOUS otherwise. tol = 1e-8 + 1e-3*|continuum|. No tolerance was widened after seeing data.",
-        "interpretation_limits" => "Equal counts, endpoints or values alone never imply matched derivatives; central FD agreeing with AD's abs(0) convention alone does not establish differentiability (one-sided records attached). No mechanism is claimed where the table says COMPOUND/AMBIGUOUS/NO_GAP."))
+        "ranking_counterexample" => ranking_counterexample(),
+        "audit_gap_identity" => "audit_gap = released - fd_fresh = rs - rd exactly; qb cancels and is not part of the audit gap; magnitude ranking of qb/rs/rd is descriptive only",
+        "g2_amendment" => Dict(
+            "timing" => "post-reference, data-informed (2026-12-03)",
+            "original_criterion" => "a_not_mechanism = plateau && ad_vs_fd_ok && ad_vs_continuum <= tol",
+            "original_criterion_outcome" => [Bool(x["a_not_mechanism"]) for x in refA["g2"]],
+            "original_ad_vs_continuum_ok" => [Bool(x["ad_vs_continuum_ok"]) for x in refA["g2"]],
+            "note" => "the G2 prerequisite was rescoped to self-consistency after the first reference run had already produced data; the original continuum-agreement criterion and its failed outcome are retained above"),
+        "missing_controls" => [
+            "perturbed normal-transport same-object FD comparison against the released per-point gradient terms: NOT performed; G4/G5 establish formula reading and algebra only"],
+        "criterion" => "Reviewed criteria (2026-12-03): diagnostic consistency (prerequisite gates, with one-sided enforcement) and causal attribution are separate claims. A scientific DISCRIMINATED verdict requires a controlled causal test; none exists, so the attribution outcome is INCONCLUSIVE_OR_FAILED. The historical magnitude-ranking labels are retained as descriptive magnitudes only (audit_gap = rs - rd exactly; see ranking_counterexample).",
+        "interpretation_limits" => "Equal counts, endpoints or values never imply matched derivatives. rd is a difference of already-measured derivatives, not evidence of a specific node-movement law or of the absence of noise. The fold discontinuity of the a.e. theta-derivative integrand is a candidate mechanism consistent with recorded component-near-equality and phase-erratic signs, not a proven sole cause and not a generic O(spacing) law. Central/one-sided/AD route consistency at the tested steps is diagnostic evidence, not a differentiability proof. No mechanism claim is made."))
     for row in table
-        println("ds=", row["ds"], " k=", row["k"], " label=", row["label"],
-            " qb=", row["qb_quadrature_bias"], " rs=", row["rs_released_semantics"],
-            " rd=", row["rd_rediscretization"], " tol=", row["tolerance"])
+        println("ds=", row["ds"], " k=", row["k"], " rank=", row["magnitude_rank_label"],
+            " qb=", row["qb_quadrature_bias_vs_continuum_descriptive"],
+            " rs=", row["rs_released_minus_dS"],
+            " rd=", row["rd_fresh_fd_minus_dS"], " tol=", row["tolerance"])
     end
-    for cv in component_verdicts
-        println("component ", cv["k"], ": ", cv["mechanism"],
-            " (labels ", cv["labels_by_ds"], ")")
+    println("ranking counterexample: label=", ranking_counterexample()["ranking_label"],
+        " with audit_gap exactly 0 (qb large, rs = rd = 0): ranking cannot attribute the gap")
+    println("status = ", status, " (causal attribution incomplete; diagnostic consistency ",
+        diagnostic_ok ? "green" : "NOT green", ")")
+    if status == "INCONCLUSIVE_OR_FAILED"
+        # Expected outcome for the current evidence: nonzero exit without a
+        # failure record (reviewed-verdict.toml is the record; historical
+        # failure-assess.toml is never overwritten).
+        exit(1)
     end
-    passed || error("transport discrimination is INCONCLUSIVE or FAILED (see verdict.toml)")
 end
 
 try
@@ -566,7 +601,7 @@ try
         error("unknown mode $MODE")
     end
 catch e
-    save("failure-$MODE.toml", Dict("status" => "FAILED", "mode" => MODE,
+    save(fresh_failure_name(MODE), Dict("status" => "FAILED", "mode" => MODE,
         "error" => sprint(showerror, e)))
     println(stderr, sprint(showerror, e))
     exit(1)
