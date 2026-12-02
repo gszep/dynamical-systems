@@ -40,6 +40,14 @@ and ran four stdlib geometry controls (`transport_identity_tests.py`), all passi
 These controls do not validate the package-specific gradient. The implementation
 task remains active; no new attribution or numerical gate result is recorded yet.
 
+The reviewer subsequently retracted those errors and returned a corrected
+normal/material/boundary decomposition consistent with the owner's controls.
+No generic O(ds) attribution is adopted. A fifth independent scalar-integrand
+control now demonstrates distinct one-sided derivatives at a fixed fold sample
+despite central FD tending to zero; all five controls pass. This is not evidence
+that actual continuation keeps its fold nodes fixed. Package-specific results
+remain pending.
+
 ## Final experiment-round status (2026-10-21)
 
 All linked builder and report tasks have returned; no numerical job or overnight
