@@ -279,6 +279,13 @@ end
     @test !gate_ok_effective(true, true, true)
     @test !gate_ok_effective(false, true, false)
     @test !gate_ok_effective(true, false, false)
+    @test !onesided_suspect_effective(1.0, 1.0, 1e-6)
+    @test onesided_suspect_effective(1.0, 2.0, 1e-6)
+    @test onesided_suspect_effective(NaN, 1.0, 1e-6)
+    @test onesided_suspect_effective(1.0, Inf, 1e-6)
+    @test onesided_suspect_effective(1.0, 1.0, NaN)
+    @test onesided_suspect_effective(1.0, 1.0, Inf)
+    @test onesided_suspect_effective(1.0, 1.0, -1.0)
     # (iv) One-sided enforcement from stored records: a clean record passes;
     # a true flag, a missing flag, a missing gap, a non-Bool flag and a
     # non-finite (TOML-stringified NaN / Inf) gap all count as suspect.

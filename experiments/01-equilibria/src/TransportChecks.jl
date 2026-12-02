@@ -440,6 +440,12 @@ FD-vs-AD agreement hold.
 gate_ok_effective(plateau, ad_ok, onesided_suspect::Bool) =
     plateau && ad_ok && !onesided_suspect
 
+"One-sided check for computed values; invalid arithmetic must not silently pass."
+function onesided_suspect_effective(forward::Real, backward::Real, budget::Real)
+    all(isfinite, (forward, backward, budget)) && budget >= 0 || return true
+    return abs(forward - backward) > 3 * max(budget, eps())
+end
+
 """
     onesided_suspect_effective(rec)
 

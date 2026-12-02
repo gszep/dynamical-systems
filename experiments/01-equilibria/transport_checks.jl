@@ -328,7 +328,7 @@ function transport()
                 adok = length(centrals) >= 3 &&
                     abs(centrals[end] - ad[k]) <= budget
                 fwd, bwd = tail[end]["forward"], tail[end]["backward"]
-                os_suspect = abs(fwd - bwd) > 3 * max(bud_tail, eps())
+                os_suspect = onesided_suspect_effective(fwd, bwd, bud_tail)
                 push!(gates, Dict("object" => obj, "k" => k,
                     "tail_h" => [r["h"] for r in tail],
                     "excluded_h" => collect(Set(r["h"] for r in tail if r["h"] in flagged_hs)),
@@ -476,9 +476,9 @@ function assess()
     for k in 1:2
         rk = filter(r -> r["k"] == k, a8rows)
         tail = rk[end-2:end]
-        os = abs(tail[end]["forward"] - tail[end]["backward"])
         bud = fd_budget([r["central"] for r in tail], [r["roundoff_proxy"] for r in tail])
-        os > 3 * max(bud, eps()) && push!(a_onesided_suspects, k)
+        onesided_suspect_effective(tail[end]["forward"], tail[end]["backward"], bud) &&
+            push!(a_onesided_suspects, k)
     end
     g2ok = g2ok && isempty(a_onesided_suspects)
     # one-sided enforcement on the stored transported-object gate records
