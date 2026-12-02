@@ -31,6 +31,15 @@ endpoint motion and integrand. Positive attribution requires matched-object
 comparisons and component-wise finite-difference evidence, not just equal point
 counts. The owner will integrate and independently validate returned work.
 
+The first conceptual review was **not accepted as written**: it confused the
+normal region term with a parameter derivative, double-counted tangential boundary
+flux, and incorrectly equated material and normal finite sums. It also asserted
+quadrature nonconvergence without evidence. A focused correction was requested
+from the same reviewer. The owner independently derived the corrected identities
+and ran four stdlib geometry controls (`transport_identity_tests.py`), all passing.
+These controls do not validate the package-specific gradient. The implementation
+task remains active; no new attribution or numerical gate result is recorded yet.
+
 ## Final experiment-round status (2026-10-21)
 
 All linked builder and report tasks have returned; no numerical job or overnight

@@ -18,6 +18,14 @@ endpoints also move: `du_edge/dθ = −b/D` when the intersection is transverse.
 This identity assumes differentiability and does not remove absolute-value
 kinks in the actual measure.
 
+In particular, the normal region term is `div_Γ V = −b(6θ₂u)/ν⁴`, whereas
+the fixed-`u` metric derivative is `(∂θν)/ν = D(∂u b)/ν²`. These are different
+velocity fields, not interchangeable weight derivatives. If the full material
+velocity is already used inside the transport integrand, its tangential boundary
+contribution must not be added a second time. A discontinuous derivative integrand
+can still have convergent quadrature; failure of the tested finite resolution
+sequence to plateau does not establish an impossible gate or an asymptotic order.
+
 The comparisons must keep these objects distinct:
 
 1. **Fixed reference quadrature:** specified nodes/weights in `u`, with the
