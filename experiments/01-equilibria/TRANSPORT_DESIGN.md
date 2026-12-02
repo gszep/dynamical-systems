@@ -56,3 +56,10 @@ constraint, tangential decomposition, smooth-density identity and endpoint sign.
 A straight-line/constant-integrand example also shows why equal node counts with
 frozen weights can give a different derivative. These controls do not validate
 the released measure, its nonsmooth samples or its continuation algorithm.
+
+One additional scalar-integrand control holds a fold sample at `u=1/√3`,
+`θ₂=−1`, varying `θ₁` across its fold value. Its one-sided derivatives approach
+`+1/(2√3)` and `−1/(2√3)`, while central FD approaches zero. This demonstrates
+why a symmetric FD result alone is insufficient at such a sample. It does not
+establish that the fresh continuation sampler holds its fold nodes fixed, nor
+that these samples explain the earlier aggregate discrepancy.

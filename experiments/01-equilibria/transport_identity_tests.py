@@ -61,6 +61,29 @@ class TransportIdentityTests(unittest.TestCase):
         self.assertAlmostEqual(normal_interior + endpoint_flux, fd, places=9)
         self.assertGreater(abs(fd - 0.0), 1.0)
 
+    def test_fixed_fold_sample_has_distinct_one_sided_derivatives(self):
+        # A controlled sample of the released scalar integrand, not an actual
+        # continuation run: central FD can look stable while no derivative exists.
+        u = 1 / math.sqrt(3)
+        theta0 = 3 * u * u
+
+        def measure(theta1):
+            d = theta1 - 3 * u * u
+            dlambda = -6 * u / math.sqrt(1 + d * d)
+            p = -theta1 * u + u**3
+            window = (1 + math.erf((10 * (p + 2) - 3) / math.sqrt(2))) / 2
+            window *= (1 - math.erf((10 * (p - 2) + 3) / math.sqrt(2))) / 2
+            return window * 2 / (2 + abs(math.sinh(2 * d) / dlambda))
+
+        expected = 1 / (6 * u)
+        for h in (1e-4, 1e-6):
+            left = (measure(theta0) - measure(theta0 - h)) / h
+            right = (measure(theta0 + h) - measure(theta0)) / h
+            self.assertAlmostEqual(left, expected, delta=1e-4)
+            self.assertAlmostEqual(right, -expected, delta=1e-4)
+            self.assertGreater(left - right, 0.57)
+            self.assertLess(abs((right + left) / 2), 1e-8)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
