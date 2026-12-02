@@ -1,5 +1,36 @@
 # Experiment checkpoint
 
+## Gradient transport follow-up (2026-12-03)
+
+The user's **Proceed** authorizes the next discriminating experiment from the
+previous result: separate fixed-reference quadrature, transported-node finite
+sums, and fresh continuation meshes. Prior negative results and thresholds remain
+unchanged. No upstream source changes, package upgrades, schedules or remote GPU
+runs are part of this follow-up.
+
+Owner remains OpenCode `ses_eb033f163ffevGQoqZJbp7OB85`, verified Paseo agent
+`92faf50a-40a6-45d1-af0b-20718405c76f`. At recovery the working tree was clean,
+remote feature branch matched `29c19ab`, and PR #1 was open/draft/unmerged.
+No old numerical jobs were running.
+
+Two direct Paseo children use the verified `lunaroute/glm-5.3-background` lane;
+parentage was checked against the owner's actual session binding:
+
+- Builder `672a5232-9411-4007-ac66-dfe014286b8b`, session
+  `ses_dc8a31413ffed36rCDghPDxod5`: owns new transport experiment files/results in
+  `../dynamical-systems-gradient-transport`, branch `experiments/gradient-transport`.
+- Read-only reviewer `9b08e001-807b-4f33-aa3d-cf4d1daff311`, session
+  `ses_dc8a12a6affefI8Dug14BtIJ1F`: independently checks the mathematical objects
+  and which comparisons can identify a cause; no numerical runs or file changes.
+
+Initial budget is one Julia/BLAS/OpenMP thread and one numerical process, bounded
+to 300 seconds per command, using the existing pinned runtime/package cache.
+The builder must reconstruct the released measure exactly at the baseline before
+interpreting any transport comparison; label every derivative's nodes, weights,
+endpoint motion and integrand. Positive attribution requires matched-object
+comparisons and component-wise finite-difference evidence, not just equal point
+counts. The owner will integrate and independently validate returned work.
+
 ## Final experiment-round status (2026-10-21)
 
 All linked builder and report tasks have returned; no numerical job or overnight
