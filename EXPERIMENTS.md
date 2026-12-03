@@ -1,40 +1,27 @@
 # Active experiment checkpoint
 
-Updated December 3, 2026. Historical chronology is retained in
+Updated December 4, 2026. Historical chronology and completed helper provenance are retained in
 [the archived checkpoint log](docs/history/experiment-checkpoints-20261019-20261203.md);
 it is not an active task list. The [results report](reports/Experiment%20results.md)
 summarizes the completed first round.
 
 ## Current priority and ownership
 
-The user's **Proceed** authorizes diagnosing the unresolved equilibrium gradient:
-compare fixed-reference quadrature, smoothly transported samples/weights, and
-fresh continuation meshes. Do not change the old audit thresholds or its result
-to obtain agreement. No new package, upstream patch, remote GPU run or schedule
-is part of this follow-up.
+The December 4 scope is bounded code/support and documentation simplification,
+not another research experiment. The earlier **Proceed** follow-up is complete
+as reviewed diagnostics. Keep its failed/inconclusive result, missing controls,
+thresholds and negative evidence; no package upgrade, upstream change, numerical
+process, remote GPU run or schedule is assigned in this round.
 
 - Owner: OpenCode `ses_eb033f163ffevGQoqZJbp7OB85`, verified Paseo
   `92faf50a-40a6-45d1-af0b-20718405c76f`.
-- Builder: Paseo `672a5232-9411-4007-ac66-dfe014286b8b`, session
-  `ses_dc8a31413ffed36rCDghPDxod5`, model `lunaroute/glm-5.3-background`.
-  Isolated worktree `../dynamical-systems-gradient-transport`, branch
-  `experiments/gradient-transport`. It owns new experiment-01 transport code and
-  `results/01-equilibria/gradient-transport/`. Initial `26a8d82` and corrective
-  `f18c961` are integrated as `2b2ec12` / `83cf11a`. The child has finished;
-  do not restart its measurements or correction pass.
-- Reviewer: Paseo `9b08e001-807b-4f33-aa3d-cf4d1daff311`, session
-  `ses_dc8a12a6affefI8Dug14BtIJ1F`, same background model. Read-only conceptual
-  review returned, with explicit corrections; it did not run numerical checks.
-- Final static reviewer: direct child `373d2cc6-cfc0-48b7-955b-fbed4962bb62`, session
-  `ses_dc84f3051ffeCQxAqT1QjhzIsm`, `openai/gpt-6-astra`, reviewed the completed
-  implementation and attribution claims. Its static review is complete. No
-  additional numerical work is assigned.
-- All are direct children of the owner; no replacement manager or helper tree.
-  Completion notifications, not polling, drive integration.
+- All prior helpers have returned. Their IDs, models, ownership and commits are
+  in the historical log above. No helper or replacement manager is needed for
+  this narrow maintenance round; do not restart completed work.
 
 The first review confused normal/material derivatives and boundary flux. The
 corrected identities are in [TRANSPORT_DESIGN.md](experiments/01-equilibria/TRANSPORT_DESIGN.md).
-Five independent Python controls pass, including a fixed-fold one-sided-derivative
+Five independent Python controls passed on December 3, including a fixed-fold one-sided-derivative
 counterexample. They do **not** validate the package gradient or identify the
 cause of the earlier discrepancy. The reviewed result is INCONCLUSIVE_OR_FAILED;
 the initial causal wording has been withdrawn.
@@ -43,7 +30,7 @@ post-reference G2 amendment mislabeled as preregistration, and an invalid causal
 classifier: the audit gap is `rs-rd`; `qb` cancels. The perturbed normal-transport
 same-object control is missing. Corrections enforce the one-sided guard and keep
 magnitude labels descriptive only; they cannot yield a causal success verdict.
-Fresh owner checks: 31 policy/data assertions pass, stored-data assessment exits 1,
+December 3 owner checks: 31 policy/data assertions passed, stored-data assessment exited 1,
 and an injected suspect record rejects diagnostic acceptance. Eleven original raw
 TOML artifacts remain byte-identical. No continuation, FD, quadrature or oracle
 experiment was rerun in this corrective verification. The 217 tests are the
@@ -84,19 +71,25 @@ are distinct; no Lean proof, CUDA/browser benchmark or language ranking exists.
 
 ## Integration and next check
 
-Integration uses PR #1 from `experiments/overnight-baselines` into the repository's
-default branch, `research/landscape-discovery`. Verify the live forge/default
-revision before making a delivery claim; a feature push alone is not delivery.
-The reviewed round is ready to be recorded as research, including its negative
-results. This does not clear the scientific gradient gate. The repository contains
-scripts and reports, not a configured application deployment target.
+PR #1 merged into default `research/landscape-discovery` on December 3 at
+`18e6da2`, superseding the former branch-only integration hold. This records
+reviewed research, not a cleared scientific gradient gate. Verify the live
+default revision and rendered report for later maintenance deliveries; a feature
+push alone is not delivery. The repository contains scripts and reports, not a
+configured separate application deployment target.
 
-The December 3 independent compression removes experiment-03's redundant TOML
-fallback and archives the repeated handoff chronology. Fresh checks: 14 I/O
-roundtrip assertions plus ten supported-path equivalence/syntax assertions pass;
-no solver module or numerical experiment was loaded. The live worker's files,
-source pins and scientific assumptions remain unchanged. These checks do not
-refresh the historical numerical validation or resolve the gradient gate.
+December 3 removed the redundant TOML fallback and archived the repeated handoff.
+Its 14 I/O and ten equivalence/syntax assertions are historical checks, not fresh
+December 4 validation. Current maintenance removes only the unused mutable
+causal-test placeholder and its unimplemented positive-verdict branch. Both Bool
+diagnostic inputs must still return INCONCLUSIVE_OR_FAILED; no scientific control
+or new positive result has been added.
+
+Fresh December 4 verification: 14 status-policy assertions passed using only
+extracted function definitions and stdlib Test. The numerical module/packages
+were not loaded; no numerical suite or measurement was rerun. Supported Bool
+outputs and type behavior are unchanged, while an unvalidated label can no longer
+unlock the removed positive-verdict path.
 
 This bounded follow-up is complete as measurements and reviewed diagnostics, not
 as causal attribution. All helpers have returned; no new experiment is assigned.
