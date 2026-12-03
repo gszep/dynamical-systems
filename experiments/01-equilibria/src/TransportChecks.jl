@@ -465,27 +465,16 @@ function onesided_suspect_effective(rec::AbstractDict)
     return !(gap isa Real && isfinite(gap))
 end
 
-# Controlled causal tests that could license a scientific mechanism verdict.
-# NONE is implemented: in particular the perturbed NORMAL-transport
-# same-object FD control (comparing the released per-point gradient terms
-# against a same-object FD under a normal-transport specification) was NOT
-# performed in this experiment and is explicitly retained as missing.
-const CONTROLLED_CAUSAL_TESTS = String[]
-
 """
     reviewed_status(diagnostic_consistency_ok)
 
-Reviewed assessment status. A scientific DISCRIMINATED verdict requires a
-controlled causal test; magnitude ranking can never produce one (see
-`ranking_counterexample`). While `CONTROLLED_CAUSAL_TESTS` is empty the
-attribution outcome is INCONCLUSIVE_OR_FAILED regardless of how consistent
-the diagnostic machinery is — diagnostic consistency (machinery validation)
-and an established mechanism are different claims.
+No controlled causal test is implemented in this experiment, including the
+perturbed normal-transport same-object FD control. Its attribution therefore
+remains INCONCLUSIVE_OR_FAILED for either diagnostic outcome. A label or a
+successful diagnostic check cannot substitute for the missing scientific control.
+The Bool argument is retained for the existing assessment interface.
 """
-function reviewed_status(diagnostic_consistency_ok::Bool)
-    isempty(CONTROLLED_CAUSAL_TESTS) && return "INCONCLUSIVE_OR_FAILED"
-    return diagnostic_consistency_ok ? "DISCRIMINATED" : "INCONCLUSIVE_OR_FAILED"
-end
+reviewed_status(::Bool) = "INCONCLUSIVE_OR_FAILED"
 
 """
     ranking_counterexample()

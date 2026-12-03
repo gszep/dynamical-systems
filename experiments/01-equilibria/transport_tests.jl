@@ -273,6 +273,7 @@ end
     # verdict from magnitude ranking, whatever the labels or prereqs.
     @test reviewed_status(true) == "INCONCLUSIVE_OR_FAILED"
     @test reviewed_status(false) == "INCONCLUSIVE_OR_FAILED"
+    @test !isdefined(TransportChecks, :CONTROLLED_CAUSAL_TESTS)
     # (iii) One-sided enforcement in generation gates: a suspect flag kills
     # the gate even when plateau and central FD-vs-AD agreement hold.
     @test gate_ok_effective(true, true, false)

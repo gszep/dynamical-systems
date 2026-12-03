@@ -5,6 +5,31 @@
 > validation statements below describe their recorded moment; later corrections
 > and failed/inconclusive evidence must not be discarded.
 
+## Completed December 3 review provenance
+
+The bounded transport follow-up and its corrections were integrated through PR #1
+into default `research/landscape-discovery`, merge `18e6da2`, on December 3. The
+scientific result stayed INCONCLUSIVE_OR_FAILED; this is not an active assignment.
+
+- Owner: OpenCode `ses_eb033f163ffevGQoqZJbp7OB85`, Paseo
+  `92faf50a-40a6-45d1-af0b-20718405c76f`.
+- Builder: direct child `672a5232-9411-4007-ac66-dfe014286b8b`, session
+  `ses_dc8a31413ffed36rCDghPDxod5`, `lunaroute/glm-5.3-background`, isolated
+  `../dynamical-systems-gradient-transport` / `experiments/gradient-transport`.
+  Initial `26a8d82` and corrective `f18c961` became `2b2ec12` / `83cf11a` in the
+  integration branch. Its source/results ownership covered experiment-01 transport
+  files. Work is complete; do not restart its measurements or corrective pass.
+- Conceptual reviewer: direct child `9b08e001-807b-4f33-aa3d-cf4d1daff311`, session
+  `ses_dc8a12a6affefI8Dug14BtIJ1F`, same background model. Its read-only review
+  returned with explicit algebraic corrections; it ran no numerical checks.
+- Final static reviewer: direct child `373d2cc6-cfc0-48b7-955b-fbed4962bb62`, session
+  `ses_dc84f3051ffeCQxAqT1QjhzIsm`, `openai/gpt-6-astra`. Its review of the
+  implementation and attribution claims is complete. No further work is assigned.
+
+These helpers were direct children of the same owner, not replacement managers.
+Their completion notifications drove integration; no helper is active on the
+December 4 maintenance round.
+
 ## Gradient transport follow-up (2026-12-03)
 
 The user's **Proceed** authorizes the next discriminating experiment from the
