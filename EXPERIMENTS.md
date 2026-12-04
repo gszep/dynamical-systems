@@ -1,13 +1,13 @@
 # Active experiment checkpoint
 
-Updated December 4, 2026. Historical chronology and completed helper provenance are retained in
+Updated December 5, 2026. Historical chronology and completed helper provenance are retained in
 [the archived checkpoint log](docs/history/experiment-checkpoints-20261019-20261203.md);
 it is not an active task list. The [results report](reports/Experiment%20results.md)
 summarizes the completed first round.
 
 ## Current priority and ownership
 
-The December 4 scope is bounded code/support and documentation simplification,
+The current maintenance scope is bounded code/support and documentation simplification,
 not another research experiment. The earlier **Proceed** follow-up is complete
 as reviewed diagnostics. Keep its failed/inconclusive result, missing controls,
 thresholds and negative evidence; no package upgrade, upstream change, numerical
@@ -65,6 +65,9 @@ are distinct; no Lean proof, CUDA/browser benchmark or language ranking exists.
 - `scripts/run_experiments.py` runs standalone tests/smokes with isolated outputs,
   timeouts and process cleanup. It does **not** run or pass the upstream gradient
   gate. Separate package/audit commands are in the [experiment-01 README](experiments/01-equilibria/README.md).
+- Supervisor-only checks: `python3 -m unittest discover -s tests -p 'test_run_experiments.py'`.
+  These mock subprocess creation and signals; they launch no Julia/child process
+  and do not validate numerical results or real OS signal delivery.
 - I/O-only checks: `julia --startup-file=no --project=experiments/03-patterns experiments/03-patterns/scripts/io_tests.jl`.
   This loads serialization code only, not solvers. See the
   [experiment-03 README](experiments/03-patterns/README.md) for full numerical runs.
@@ -72,24 +75,19 @@ are distinct; no Lean proof, CUDA/browser benchmark or language ranking exists.
 ## Integration and next check
 
 PR #1 merged into default `research/landscape-discovery` on December 3 at
-`18e6da2`, superseding the former branch-only integration hold. This records
-reviewed research, not a cleared scientific gradient gate. Verify the live
+`18e6da2`; PR #2 followed on December 4 at `e8e1403`. Those completed integrations
+supersede the former branch-only hold, not the scientific gradient hold. Verify the live
 default revision and rendered report for later maintenance deliveries; a feature
 push alone is not delivery. The repository contains scripts and reports, not a
 configured separate application deployment target.
 
-December 3 removed the redundant TOML fallback and archived the repeated handoff.
-Its 14 I/O and ten equivalence/syntax assertions are historical checks, not fresh
-December 4 validation. Current maintenance removes only the unused mutable
-causal-test placeholder and its unimplemented positive-verdict branch. Both Bool
-diagnostic inputs must still return INCONCLUSIVE_OR_FAILED; no scientific control
-or new positive result has been added.
-
-Fresh December 4 verification: 14 status-policy assertions passed using only
-extracted function definitions and stdlib Test. The numerical module/packages
-were not loaded; no numerical suite or measurement was rerun. Supported Bool
-outputs and type behavior are unchanged, while an unvalidated label can no longer
-unlock the removed positive-verdict path.
+Completed maintenance removed the redundant TOML fallback and unused mutable
+causal-test placeholder. Both Bool diagnostic inputs still return
+INCONCLUSIVE_OR_FAILED; no causal control or positive result was added. December
+3/4 checks are historical, not fresh validation for a later edit. For support-only
+changes, use the targeted commands above rather than repeat numerical suites.
+The supervisor's timeout path retains its cleanup in `finally`; it no longer
+invokes the same complete cleanup a second time in the timeout handler.
 
 This bounded follow-up is complete as measurements and reviewed diagnostics, not
 as causal attribution. All helpers have returned; no new experiment is assigned.
