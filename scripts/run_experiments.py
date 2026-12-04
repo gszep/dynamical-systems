@@ -113,7 +113,6 @@ def main():
                     try:
                         record["returncode"] = process.wait(timeout=args.timeout)
                     except subprocess.TimeoutExpired:
-                        drain(process)
                         record.update(returncode=124, timeout=True)
                     finally:
                         # No child processes are expected, but own the entire group.
