@@ -19,7 +19,9 @@ Initial authoring provenance: owner OpenCode session `ses_eb033f163ffevGQoqZJbp7
 `ses_dc8a31413ffed36rCDghPDxod5`, branch `experiments/gradient-transport`,
 starting from `29c19ab`. The builder's ownership was limited to this experiment's
 new source/results files; the owner integrated and reviewed them. Current status
-is in the repository-root `EXPERIMENTS.md`.
+is in the repository-root `EXPERIMENTS.md`. The legacy runtime binding above is
+historical provenance only; active ownership and any future delegation use native
+OpenCode sessions. It is not an instruction to reconnect retired services.
 
 ## Question (bounded, single sample)
 
