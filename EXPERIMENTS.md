@@ -1,6 +1,6 @@
 # Active experiment checkpoint
 
-Updated December 5, 2026. Historical chronology and completed helper provenance are retained in
+Updated December 7, 2026. Historical chronology and completed helper provenance are retained in
 [the archived checkpoint log](docs/history/experiment-checkpoints-20261019-20261203.md);
 it is not an active task list. The [results report](reports/Experiment%20results.md)
 summarizes the completed first round.
@@ -13,8 +13,11 @@ as reviewed diagnostics. Keep its failed/inconclusive result, missing controls,
 thresholds and negative evidence; no package upgrade, upstream change, numerical
 process, remote GPU run or schedule is assigned in this round.
 
-- Owner: OpenCode `ses_eb033f163ffevGQoqZJbp7OB85`, verified Paseo
-  `92faf50a-40a6-45d1-af0b-20718405c76f`.
+- Owner: native OpenCode session `ses_eb033f163ffevGQoqZJbp7OB85`.
+- Any future bounded helpers use `subagent` as native OpenCode children of this
+  owner. Legacy runtime IDs in historical records are provenance, not active
+  bindings or instructions to restore retired services. Shared agent/mobile
+  stack maintenance is outside this repository's round.
 - All prior helpers have returned. Their IDs, models, ownership and commits are
   in the historical log above. No helper or replacement manager is needed for
   this narrow maintenance round; do not restart completed work.
